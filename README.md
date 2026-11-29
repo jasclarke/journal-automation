@@ -9,7 +9,7 @@ This project automates the process of downloading the attachments from specific 
 ## Roadmap
 - [x] Document processor
 - [x] WordPress Communicator
-- [ ] Email Downloader
+- [x] Email Downloader
 
 ## Setup
 - **Libre Office must be installed** It is used to convert the word documents to PDFs.
@@ -19,6 +19,7 @@ This project automates the process of downloading the attachments from specific 
     - [requests](https://pypi.org/project/requests/)
     - [pyftpdlib](https://pypi.org/project/pyftpdlib/) for testing
     - [python-dotenv](https://pypi.org/project/python-dotenv/)
+    - [ezgmail](https://github.com/asweigart/ezgmail)
 - It is optional to create a logs folder in the same directory as the script but the script will create one if it does not exist.
 - An env file is required with the following keys:
     - HOST = FTP host (WPDM folder for uploaded files)
@@ -39,6 +40,7 @@ This project automates the process of downloading the attachments from specific 
 - All env variables must be present.
 - All env variables must have a value except for FTP_DIR, KEY_FILE and CERT_FILE which is only needed if the ENVIRONMENT key is set to TEST.
 - FTP user path on the server hosting WordPress should be set to the wp-content/uploads/downloads_manager_files directory.
+- Follow instructions for configuring ezgmail using the documentation [ezgmail](https://github.com/asweigart/ezgmail).
 - Run the automate_journal.py from the directory it is stored via the command prompt or a scheduled task.
 
 ### Test Environment Setup
