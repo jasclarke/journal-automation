@@ -91,7 +91,8 @@ CONFIG = get_env([
     'URL',
     'PDF_ICON',
     'KEY_FILE',
-    'CERT_FILE'
+    'CERT_FILE',
+    'RECIPIENT'
 ])
 
 
@@ -101,8 +102,18 @@ session.headers.update({
     'Content-type': 'application/json'
 })
 
-def download_journal_files():
-    pass
+def download_journal_files(recipient: str, path: str) -> bool:
+    email_threads = ezgmail.search(f'label:UNREAD has:attachment from:{recipient} subject:journal')
+    logging.info(f'Retrieved {len(email_threads)} email threads.')
+
+    if len(email_threads) > 0:
+        for email_thread in email_threads:
+            email_thread.messages[0].downloadAllAttachments(downloadFolder=path)
+            email_thread.messages[0].markAsRead()
+    else:
+        return False
+
+    return True
 
 
 def publish_journal(url: str, title: str, category: list, status: str, icon: str, files: dict[str, str], author: int, access: list) -> str:
@@ -274,6 +285,15 @@ def lo_docx_to_pdf(file_path: str, output_dir: str) -> bool:
 
 
 def main() -> None:
+    try:
+        files_downloaded = download_journal_files(CONFIG['RECIPIENT'], CONFIG['JOURNAL_DOCS_PATH'])
+
+        if not files_downloaded:
+            logging.critical('Files failed to download. Check token or connection')
+            raise Exception('Can\'t retrieve the files.')
+    except Exception as e:
+        print(f'An error occured: {e}')
+    
     dir_contents = list(Path(CONFIG['JOURNAL_DOCS_PATH']).iterdir())
     
     if len(dir_contents) == 0:
@@ -313,7 +333,7 @@ def main() -> None:
         logging.info('Commencing cleanup process')
         
         for filename in Path(CONFIG['JOURNAL_DOCS_PATH']).iterdir():
-            #os.unlink(filename)
+            os.unlink(filename)
             logging.info(f'deleted {filename}')
     else:
         raise Exception('Document merge failed. Check logs for details')
@@ -335,4 +355,4 @@ def main() -> None:
     logging.info(f'The journal was published at {journal_url}.')
             
 if __name__ == '__main__':
-   main()
+    main()
