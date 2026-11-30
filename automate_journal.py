@@ -19,9 +19,10 @@ from pypdf import PdfWriter
 BASE_DIR = Path(__file__).resolve().parent
 LOG_DIR = BASE_DIR / 'logs'
 LOG_DIR.mkdir(exist_ok=True)
+LOG_FILE = f'{datetime.datetime.now().strftime('%d_%m_%y_%H_%M_%S')}.txt'
 
 logging.basicConfig(
-    filename=LOG_DIR / f'{datetime.datetime.now().strftime('%d_%m_%y_%H_%M_%S')}.txt',
+    filename=LOG_DIR / LOG_FILE,
     level=logging.DEBUG,
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
@@ -92,7 +93,8 @@ CONFIG = get_env([
     'PDF_ICON',
     'KEY_FILE',
     'CERT_FILE',
-    'RECIPIENT'
+    'RECIPIENT',
+    'RECIPIENT_NAME'
 ])
 
 
@@ -101,6 +103,24 @@ session.headers.update({
     'Authorization': f'Bearer {CONFIG["WPDM_API_KEY"]}',
     'Content-type': 'application/json'
 })
+
+def email_log(to: str, name: str) -> bool:
+    subject = 'journal upload log ' + datetime.datetime.now().strftime('%d-%m-%Y')
+    log_file = LOG_DIR / LOG_FILE
+    body = f'Hi {name},\n\n Please see the following for the logs:\n\n'
+
+    try:
+        with open(log_file, 'r') as log:
+            body += log.read()
+    except FileNotFoundError:
+        logging.error(f'Log file {log_file} could not be found.')
+        return False
+    except Exception as e:
+        logging.error(f'An error occured: {e}')
+        return False
+    
+    ezgmail.send(to, subject, body)
+    return True
 
 def download_journal_files(recipient: str, path: str) -> bool:
     email_threads = ezgmail.search(f'label:UNREAD has:attachment from:{recipient} subject:journal')
@@ -114,7 +134,6 @@ def download_journal_files(recipient: str, path: str) -> bool:
         return False
 
     return True
-
 
 def publish_journal(url: str, title: str, category: list, status: str, icon: str, files: dict[str, str], author: int, access: list) -> str:
     data = {
@@ -356,3 +375,4 @@ def main() -> None:
             
 if __name__ == '__main__':
     main()
+    email_log(CONFIG['RECIPIENT'], CONFIG['RECIPIENT_NAME'])
