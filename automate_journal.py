@@ -1,6 +1,7 @@
 # Journal publication automation: automate_journal.py
 # This automates the process of retrieving, processing and uploading the journal.
 
+import config
 import ezgmail
 import datetime
 import logging
@@ -11,7 +12,6 @@ import subprocess
 import sys
 import time
 
-from dotenv import load_dotenv
 from ftplib import FTP_TLS
 from pathlib import Path
 from pypdf import PdfWriter
@@ -21,22 +21,12 @@ LOG_DIR = BASE_DIR / 'logs'
 LOG_DIR.mkdir(exist_ok=True)
 LOG_FILE = f'{datetime.datetime.now().strftime('%d_%m_%y_%H_%M_%S')}.txt'
 
-logging.basicConfig(
-    filename=LOG_DIR / LOG_FILE,
-    level=logging.DEBUG,
-    format='%(asctime)s - %(levelname)s - %(message)s'
-)
-
-if Path(BASE_DIR / '.env').is_file():
-    if load_dotenv():
-        logging.debug('.env file has values')
-    else:
-        logging.critical('No environment variables are set.')
-        raise Exception('There was an issue with the configuration file. Please see the log for details.')
-        
-else:
-    logging.critical('.env file was not found.')
-    raise Exception('Configuration file is missing. Please see log for details.')
+def configure_logging():
+    logging.basicConfig(
+        filename=LOG_DIR / LOG_FILE,
+        level=logging.DEBUG,
+        format='%(asctime)s - %(levelname)s - %(name)s: %(message)s'
+    )
 
 def upload_journal_test(merged_document: str, ftp_dir:str, key_file: str, cert_file: str, host: str, username: str, password: str, path: str) -> None:
     command = [
@@ -70,37 +60,10 @@ def upload_journal_test(merged_document: str, ftp_dir:str, key_file: str, cert_f
         ftp_server.wait()
         logging.info('Test FTP server stopped.')
 
-def get_env(keys: list[str]) -> dict[str, str]:
-    missing = [key for key in keys if key not in os.environ]
-
-    if len(missing) > 0:
-        logging.critical(f'Missing environment variables: {', '.join(missing)}')
-        raise Exception('Malformed configuration. Please see log for details.')
-    
-    return {key: os.environ[key] for key in keys}
-
-
-CONFIG = get_env([
-    'HOST', 
-    'WPDM_API_KEY', 
-    'FTP_USERNAME', 
-    'FTP_PASSWORD', 
-    'JOURNAL_DOCS_PATH', 
-    'PUBLISHED_JOURNALS_PATH',
-    'ENVIRONMENT',
-    'FTP_DIR',
-    'URL',
-    'PDF_ICON',
-    'KEY_FILE',
-    'CERT_FILE',
-    'RECIPIENT',
-    'RECIPIENT_NAME'
-])
-
 
 session = requests.Session()
 session.headers.update({
-    'Authorization': f'Bearer {CONFIG["WPDM_API_KEY"]}',
+    'Authorization': f'Bearer {config.CONFIG["WPDM_API_KEY"]}',
     'Content-type': 'application/json'
 })
 
@@ -304,8 +267,9 @@ def lo_docx_to_pdf(file_path: str, output_dir: str) -> bool:
 
 
 def main() -> None:
+    
     try:
-        files_downloaded = download_journal_files(CONFIG['RECIPIENT'], CONFIG['JOURNAL_DOCS_PATH'])
+        files_downloaded = download_journal_files(config.CONFIG['RECIPIENT'], config.CONFIG['JOURNAL_DOCS_PATH'])
 
         if not files_downloaded:
             logging.critical('Files failed to download. Check token or connection')
@@ -313,30 +277,30 @@ def main() -> None:
     except Exception as e:
         print(f'An error occured: {e}')
     
-    dir_contents = list(Path(CONFIG['JOURNAL_DOCS_PATH']).iterdir())
+    dir_contents = list(Path(config.CONFIG['JOURNAL_DOCS_PATH']).iterdir())
     
     if len(dir_contents) == 0:
-        logging.error(f'No files in the directory: {CONFIG['JOURNAL_DOCS_PATH']}')
+        logging.error(f'No files in the directory: {config.CONFIG['JOURNAL_DOCS_PATH']}')
         raise Exception('No files were found. Check log for details')
         
     for filename in dir_contents:
         logging.info(f'Processing file: {filename}')
 
         if filename.is_file() and filename.suffix.lower() in {'.doc', '.docx'}:
-            if lo_docx_to_pdf(f'{str(filename)}', CONFIG['JOURNAL_DOCS_PATH']):
+            if lo_docx_to_pdf(f'{str(filename)}', config.CONFIG['JOURNAL_DOCS_PATH']):
                 logging.info(f'Converted {filename.stem} to a PDF successfully.')
-                pdf_file = CONFIG['JOURNAL_DOCS_PATH'] + '/' + str(filename.stem) + '.pdf'
+                pdf_file = config.CONFIG['JOURNAL_DOCS_PATH'] + '/' + str(filename.stem) + '.pdf'
 
                 if filename.stem[0:7] == 'Journal':
-                    shutil.move(pdf_file, CONFIG['JOURNAL_DOCS_PATH'] + '/1.pdf')
+                    shutil.move(pdf_file, config.CONFIG['JOURNAL_DOCS_PATH'] + '/1.pdf')
                 elif filename.stem[0:2] == 'MD':
-                    shutil.move(pdf_file, CONFIG['JOURNAL_DOCS_PATH'] + '/2.pdf')
+                    shutil.move(pdf_file, config.CONFIG['JOURNAL_DOCS_PATH'] + '/2.pdf')
                 elif filename.stem[0:7] == 'JOURNAL':
-                    shutil.move(pdf_file, CONFIG['JOURNAL_DOCS_PATH'] + '/3.pdf')
+                    shutil.move(pdf_file, config.CONFIG['JOURNAL_DOCS_PATH'] + '/3.pdf')
                 elif filename.stem[0:2] == 'ID':
-                    shutil.move(pdf_file, CONFIG['JOURNAL_DOCS_PATH'] + '/4.pdf')
+                    shutil.move(pdf_file, config.CONFIG['JOURNAL_DOCS_PATH'] + '/4.pdf')
                 elif filename.stem[0:3] == 'NPV':
-                    shutil.move(pdf_file, CONFIG['JOURNAL_DOCS_PATH'] + '/5.pdf')
+                    shutil.move(pdf_file, config.CONFIG['JOURNAL_DOCS_PATH'] + '/5.pdf')
                 else:
                     logging.error(f'{filename} not accounted for in the renaming process.')
                     raise Exception('Unexpected file. Check log for details.')
@@ -346,33 +310,33 @@ def main() -> None:
         else:
             logging.info(f'This is not a word file: {filename}')
 
-    merged_document = merge_pdf_files(CONFIG['JOURNAL_DOCS_PATH'], CONFIG['PUBLISHED_JOURNALS_PATH'])
+    merged_document = merge_pdf_files(config.CONFIG['JOURNAL_DOCS_PATH'], config.CONFIG['PUBLISHED_JOURNALS_PATH'])
 
     if merged_document:
         logging.info('Commencing cleanup process')
         
-        for filename in Path(CONFIG['JOURNAL_DOCS_PATH']).iterdir():
+        for filename in Path(config.CONFIG['JOURNAL_DOCS_PATH']).iterdir():
             os.unlink(filename)
             logging.info(f'deleted {filename}')
     else:
         raise Exception('Document merge failed. Check logs for details')
 
-    if CONFIG['ENVIRONMENT'] == 'PROD':
-        if upload_journal(CONFIG['PUBLISHED_JOURNALS_PATH'], merged_document, CONFIG['HOST'], CONFIG['FTP_USERNAME'], CONFIG['FTP_PASSWORD']):
+    if config.CONFIG['ENVIRONMENT'] == 'PROD':
+        if upload_journal(config.CONFIG['PUBLISHED_JOURNALS_PATH'], merged_document, config.CONFIG['HOST'], config.CONFIG['FTP_USERNAME'], config.CONFIG['FTP_PASSWORD']):
             logging.info(f'{merged_document} was uploaded successfully.')
         else:
             logging.critical(f'{merged_document} failed to upload.')
             raise Exception('The document failed to upload. Check logs for details.')
-    elif CONFIG['ENVIRONMENT'] == 'TEST':
-        upload_journal_test(merged_document, CONFIG['FTP_DIR'], CONFIG['KEY_FILE'], CONFIG['CERT_FILE'], CONFIG['HOST'], CONFIG['FTP_USERNAME'], CONFIG['FTP_PASSWORD'], CONFIG['PUBLISHED_JOURNALS_PATH'])
+    elif config.CONFIG['ENVIRONMENT'] == 'TEST':
+        upload_journal_test(merged_document, config.CONFIG['FTP_DIR'], config.CONFIG['KEY_FILE'], config.CONFIG['CERT_FILE'], config.CONFIG['HOST'], config.CONFIG['FTP_USERNAME'], config.CONFIG['FTP_PASSWORD'], config.CONFIG['PUBLISHED_JOURNALS_PATH'])
 
     now = datetime.datetime.now()
-    year_category = get_category(CONFIG['URL'], 0, str(now.year)) or create_category(CONFIG['URL'], datetime.datetime.now().strftime('%Y'), 0)
-    month_category = get_category(CONFIG['URL'], year_category, str(now.strftime('%m - %B'))) or create_category(CONFIG['URL'], datetime.datetime.now().strftime('%m - %B'), year_category)
+    year_category = get_category(config.CONFIG['URL'], 0, str(now.year)) or create_category(config.CONFIG['URL'], datetime.datetime.now().strftime('%Y'), 0)
+    month_category = get_category(config.CONFIG['URL'], year_category, str(now.strftime('%m - %B'))) or create_category(config.CONFIG['URL'], datetime.datetime.now().strftime('%m - %B'), year_category)
     journal_title = 'Journal Published ' + now.strftime('%d-%m-%y')
-    journal_url = publish_journal(CONFIG['URL'], journal_title, [month_category], 'publish', CONFIG['PDF_ICON'], {'1': merged_document}, 13, ['guest'])
+    journal_url = publish_journal(config.CONFIG['URL'], journal_title, [month_category], 'publish', config.CONFIG['PDF_ICON'], {'1': merged_document}, 13, ['guest'])
     logging.info(f'The journal was published at {journal_url}.')
             
 if __name__ == '__main__':
     main()
-    email_log(CONFIG['RECIPIENT'], CONFIG['RECIPIENT_NAME'])
+    email_log(config.CONFIG['RECIPIENT'], config.CONFIG['RECIPIENT_NAME'])
