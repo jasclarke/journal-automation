@@ -1,5 +1,5 @@
 # publisher.py: API calls and FTP uploads.
-import config
+
 import logging
 import requests
 import subprocess
