@@ -5,24 +5,26 @@ import requests
 import subprocess
 import time
 
+from config import FtpConfig, WpdmConfig
 from ftplib import FTP_TLS
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-def upload_journal_test(merged_document: str, ftp_dir:str, key_file: str, cert_file: str, host: str, username: str, password: str, path: str) -> None:
+def upload_journal_test(merged_document: str, path: Path, config: FtpConfig) -> None:
     command = [
         'python3', 
         '-m', 'pyftpdlib',
         '--tls',
-        '--keyfile', key_file,
-        '--certfile', cert_file,
+        '--keyfile', config.key_file,
+        '--certfile', config.cert_file,
         '--tls-control-required',
         '--tls-data-required',
         '-w',
         '-p', '21',
-        '-d', ftp_dir,
-        '-u', username,
-        '-P', password
+        '-d', config.ftp_dir,
+        '-u', config.ftp_username,
+        '-P', config.ftp_password
     ]
 
     ftp_server = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -31,7 +33,7 @@ def upload_journal_test(merged_document: str, ftp_dir:str, key_file: str, cert_f
     try:
         time.sleep(1)
 
-        if upload_journal(path, merged_document, host, username, password):
+        if upload_journal(path, merged_document, config):
             logger.info(f'{merged_document} was uploaded successfully.')
         else:
             logger.critical(f'{merged_document} failed to upload.')
@@ -41,11 +43,11 @@ def upload_journal_test(merged_document: str, ftp_dir:str, key_file: str, cert_f
         ftp_server.wait()
         logger.info('Test FTP server stopped.')
 
-def publish_journal(session: requests.Session, url: str, title: str, category: list, status: str, icon: str, files: dict[str, str], author: int, access: list) -> str:
+def publish_journal(session: requests.Session, config: WpdmConfig, title: str, category: list, status: str, files: dict[str, str], author: int, access: list) -> str:
     data = {
         'title': title,
         'status': status,
-        'icon': icon,
+        'icon': config.wpdm_package_icon,
         'categories': category,
         'files': files,
         'author': author,
@@ -53,7 +55,7 @@ def publish_journal(session: requests.Session, url: str, title: str, category: l
     }
 
     try:
-        response = session.post(url + '/packages', json=data)
+        response = session.post(config.wpdm_api_url + '/packages', json=data)
         logger.debug(response.text)
         response.raise_for_status()
 
@@ -128,11 +130,11 @@ def create_category(session: requests.Session, url: str, name: str, parent: int)
         raise Exception('An error occured! Please see the logs for details')
 
 
-def upload_journal(path: str, file_name: str, host: str, username: str, password: str) -> None:
-    file_path = path + '/' + file_name
+def upload_journal(path: Path, file_name: str, config: FtpConfig) -> None:
+    file_path = path / file_name
 
     try:
-        with FTP_TLS(host, username, password) as ftps:
+        with FTP_TLS(config.ftp_host, config.ftp_username, config.ftp_password) as ftps:
             ftps.prot_p()
 
             try:

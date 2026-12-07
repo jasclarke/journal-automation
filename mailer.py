@@ -5,6 +5,8 @@ import datetime
 import ezgmail
 import logging
 
+from pathlib import Path
+
 logger = logging.getLogger(__name__)
 
 def email_log(to: str, name: str) -> None:
@@ -24,9 +26,9 @@ def email_log(to: str, name: str) -> None:
         logger.error(f'An error occured: {e}')
         raise Exception({e})
 
-def download_journal_files(recipient: str, path: str) -> None:
+def download_journal_files(sender: str, path: Path) -> None:
     try:
-        email_threads = ezgmail.search(f'label:UNREAD has:attachment from:{recipient} subject:journal')
+        email_threads = ezgmail.search(f'label:UNREAD has:attachment from:{sender} subject:journal')
         logger.info(f'Retrieved {len(email_threads)} email threads.')
 
         if len(email_threads) > 0:

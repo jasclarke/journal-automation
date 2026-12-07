@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class FtpConfig:
     ftp_host: str
-    ftp_dir: Path
+    ftp_dir: Path|None
     ftp_username: str
     ftp_password: str
     key_file: Path|None
@@ -79,7 +79,7 @@ def load_settings() -> Settings:
         environment=_get_env('ENVIRONMENT'),
         ftp=FtpConfig(
             ftp_host=_get_env('FTP_HOST'),
-            ftp_dir=Path(_get_env('FTP_DIR')),
+            ftp_dir=Path(_get_env('FTP_DIR')) if env == "TEST" else None,
             ftp_username=_get_env('FTP_USERNAME'),
             ftp_password=_get_env('FTP_PASSWORD'),
             key_file=Path(_get_env("KEY_FILE")) if env == "TEST" else None,

@@ -11,7 +11,7 @@ from pypdf import PdfWriter
 
 logger = logging.getLogger(__name__)
 
-def merge_pdfs(input_dir: str, output_dir: str) -> str:
+def merge_pdfs(input_dir: Path, output_dir: Path) -> str:
     merger = PdfWriter()
     doc_name = f'Published_{datetime.datetime.now().strftime('%d_%m_%y')}.pdf'
 
@@ -28,7 +28,7 @@ def merge_pdfs(input_dir: str, output_dir: str) -> str:
         raise Exception({e})
 
 
-def docx_to_pdf(file_path: str, output_dir: str) -> None:
+def docx_to_pdf(file_path: str, output_dir: Path) -> None:
     libre_office = ''
 
     if sys.platform == 'linux':
