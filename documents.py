@@ -1,0 +1,69 @@
+# documents.py: Document processing functions
+
+import datetime
+import logging
+import os
+import subprocess
+import sys
+
+from pathlib import Path
+from pypdf import PdfWriter
+
+logger = logging.getLogger(__name__)
+
+def merge_pdfs(input_dir: str, output_dir: str) -> str:
+    merger = PdfWriter()
+    doc_name = f'Published_{datetime.datetime.now().strftime('%d_%m_%y')}.pdf'
+
+    try:
+        for filename in sorted(Path(input_dir).glob('*.pdf')):
+            logger.debug(f'PDF File: {filename}')
+            merger.append(filename)
+
+        merger.write(Path(output_dir) / doc_name)
+        logger.info(f'Successfully merged PDF documents as {doc_name} in {output_dir}.')
+        return doc_name
+    except Exception as e:
+        logger.critical(f'An error occurred merging the document: {e}')
+        raise Exception({e})
+
+
+def docx_to_pdf(file_path: str, output_dir: str) -> None:
+    libre_office = ''
+
+    if sys.platform == 'linux':
+        libre_office = '/usr/bin/libreoffice'
+    elif sys.platform == 'darwin':
+        libre_office = '/Applications/LibreOffice.app/Contents/MacOS/soffice'   
+    elif sys.platform == 'win32':
+        # Use doc2pdf library for windows
+        libre_office = 'C:\\Program Files\\LibreOffice\\program\\soffice.exe'
+    else:
+        logger.critical('Unsupported operating system.')
+        raise Exception('Unsupported operating system.')
+
+    command = [
+        libre_office,
+        '--headless',
+        '--convert-to', 'pdf',
+        '--outdir', output_dir,
+        file_path
+    ]
+
+    logger.debug(f'Input file path {file_path}')
+    logger.debug(f'Output file path {output_dir}')
+
+    try:
+        if os.name == 'posix':
+            subprocess.run(command, check=True, timeout=30)
+        else:
+            subprocess.run(command, check=True, shell=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        logger.critical('Conversion timed out. Terminating LibreOffice process.')
+        raise Exception('PDF conversion timed out.')
+    except subprocess.CalledProcessError:
+        logger.critical('Libre Office encountered an internal rendering error.')
+        raise Exception('Internal rendering error.')
+    except Exception as e:
+        logger.critical(f'An error occurred: {e}')
+        raise Exception({e})

@@ -1,11 +1,20 @@
 # config.py
+# Constants, file paths and environment varibales
 
+import datetime
 import logging
 import os
 
 from dataclasses import dataclass
 from dotenv import load_dotenv
 from pathlib import Path
+
+
+BASE_DIR = Path(__file__).resolve().parent
+LOG_DIR = BASE_DIR / 'logs'
+LOG_DIR.mkdir(exist_ok=True)
+LOG_FILE = f'{datetime.datetime.now().strftime('%d_%m_%y_%H_%M_%S')}.txt'
+
 
 logger = logging.getLogger(__name__)
 
