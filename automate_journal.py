@@ -267,9 +267,18 @@ def lo_docx_to_pdf(file_path: str, output_dir: str) -> bool:
 
 
 def main() -> None:
-    
+    # Configure logging file and parameters
+    configure_logging()
+
+    settings: config.Settings
+
     try:
-        files_downloaded = download_journal_files(config.CONFIG['RECIPIENT'], config.CONFIG['JOURNAL_DOCS_PATH'])
+        settings = config.load_settings()
+    except Exception as e:
+        print(f'An error occurred: {e}')
+
+    try:
+        files_downloaded = download_journal_files(settings.recipient, config.CONFIG['JOURNAL_DOCS_PATH'])
 
         if not files_downloaded:
             logging.critical('Files failed to download. Check token or connection')
