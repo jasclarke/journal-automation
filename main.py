@@ -45,7 +45,7 @@ def main() -> None:
             logger.info(f'Processing file: {filename}')
     
             if filename.is_file() and filename.suffix.lower() in {'.doc', '.docx'}:
-                documents.docx_to_pdf(filename, settings.paths.docs_path)
+                documents.doc_to_pdf(filename, settings.paths.docs_path)
                 logger.info(f'Converted {filename.stem} to a PDF successfully.')
                 pdf_file = settings.paths.docs_path / (str(filename.stem) + '.pdf')
 

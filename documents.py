@@ -28,15 +28,14 @@ def merge_pdfs(input_dir: Path, output_dir: Path) -> str:
         raise Exception({e})
 
 
-def docx_to_pdf(file_path: Path, output_dir: Path) -> None:
-    libre_office = ''
+def doc_to_pdf(file_path: Path, output_dir: Path) -> None:
+    libre_office: str
 
     if sys.platform == 'linux':
         libre_office = '/usr/bin/libreoffice'
     elif sys.platform == 'darwin':
-        libre_office = '/Applications/LibreOffice.app/Contents/MacOS/soffice'   
+        libre_office = '/Applications/LibreOffice.app/Contents/MacOS/soffice'
     elif sys.platform == 'win32':
-        # Use doc2pdf library for windows
         libre_office = 'C:\\Program Files\\LibreOffice\\program\\soffice.exe'
     else:
         logger.critical('Unsupported operating system.')
