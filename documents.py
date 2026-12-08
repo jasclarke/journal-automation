@@ -28,7 +28,7 @@ def merge_pdfs(input_dir: Path, output_dir: Path) -> str:
         raise Exception({e})
 
 
-def docx_to_pdf(file_path: str, output_dir: Path) -> None:
+def docx_to_pdf(file_path: Path, output_dir: Path) -> None:
     libre_office = ''
 
     if sys.platform == 'linux':
@@ -58,6 +58,8 @@ def docx_to_pdf(file_path: str, output_dir: Path) -> None:
             subprocess.run(command, check=True, timeout=30)
         else:
             subprocess.run(command, check=True, shell=True, timeout=30)
+
+        logger.info(f'{file_path.stem}.{file_path.suffix} was converted to a PDF successfully.')
     except subprocess.TimeoutExpired:
         logger.critical('Conversion timed out. Terminating LibreOffice process.')
         raise Exception('PDF conversion timed out.')
