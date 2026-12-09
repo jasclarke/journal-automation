@@ -54,7 +54,7 @@ def doc_to_pdf(file_path: Path, output_dir: Path) -> None:
 
     try:
         if os.name == 'posix':
-            subprocess.run(command, check=True, timeout=30)
+            subprocess.run(command, check=True, timeout=60)
         else:
             subprocess.run(command, check=True, shell=True, timeout=30)
 
