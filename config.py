@@ -12,26 +12,25 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 LOG_DIR = BASE_DIR / 'logs'
-LOG_DIR.mkdir(exist_ok=True)
 LOG_FILE = f'{datetime.datetime.now().strftime('%d_%m_%y_%H_%M_%S')}.txt'
-
+TIMEOUT = 10
 
 logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class FtpConfig:
-    ftp_host: str
-    ftp_dir: Path|None
-    ftp_username: str
-    ftp_password: str
+    host: str
+    dir: Path|None
+    username: str
+    password: str
     key_file: Path|None
     cert_file: Path|None
 
 @dataclass(frozen=True)
 class WpdmConfig:
-    wpdm_api_url: str
-    wpdm_api_key: str
-    wpdm_package_icon: str
+    api_url: str
+    api_key: str
+    package_icon: str
 
 @dataclass(frozen=True)
 class PathConfig:
@@ -71,24 +70,24 @@ def _get_env(env_str: str) -> str:
 def load_settings() -> Settings:
     _check_dotenv()
 
-    env = os.getenv("ENVIRONMENT", "PROD").strip().upper()
+    env = os.getenv("ENVIRONMENT", "TEST").strip().upper()
     if env not in {"PROD", "TEST"}:
         raise ValueError(f"ENVIRONMENT must be PROD or TEST, got '{env}'")
 
     settings = Settings(
-        environment=_get_env('ENVIRONMENT'),
+        environment=env,
         ftp=FtpConfig(
-            ftp_host=_get_env('FTP_HOST'),
-            ftp_dir=Path(_get_env('FTP_DIR')) if env == "TEST" else None,
-            ftp_username=_get_env('FTP_USERNAME'),
-            ftp_password=_get_env('FTP_PASSWORD'),
+            host=_get_env('FTP_HOST'),
+            dir=Path(_get_env('FTP_DIR')) if env == "TEST" else None,
+            username=_get_env('FTP_USERNAME'),
+            password=_get_env('FTP_PASSWORD'),
             key_file=Path(_get_env("KEY_FILE")) if env == "TEST" else None,
             cert_file=Path(_get_env("CERT_FILE")) if env == "TEST" else None
         ),
         wpdm=WpdmConfig(
-            wpdm_api_url=_get_env('WPDM_API_URL'),
-            wpdm_api_key=_get_env('WPDM_API_KEY'),
-            wpdm_package_icon=_get_env('WPDM_PACKAGE_ICON')
+            api_url=_get_env('WPDM_API_URL'),
+            api_key=_get_env('WPDM_API_KEY'),
+            package_icon=_get_env('WPDM_PACKAGE_ICON')
         ),
         paths=PathConfig(
             merged_doc_path=Path(_get_env('MERGED_DOC_PATH')),

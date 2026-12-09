@@ -22,9 +22,9 @@ def email_log(to: str, name: str) -> None:
     except FileNotFoundError:
         logger.error(f'Log file {log_file} could not be found.')
         raise FileNotFoundError
-    except Exception as e:
-        logger.error(f'An error occured: {e}')
-        raise Exception({e})
+    except Exception:
+        logger.error('An error occured', exc_info=True)
+        raise
 
 def download_journal_files(sender: str, path: Path) -> None:
     try:
@@ -34,10 +34,24 @@ def download_journal_files(sender: str, path: Path) -> None:
         if len(email_threads) > 0:
             for email_thread in email_threads:
                 email_thread.messages[0].downloadAllAttachments(downloadFolder=path)
+    except ezgmail.EZGmailException:
+        logger.critical('An error occured trying to download the journal files', exc_info=True)
+        raise
+    except Exception:
+        logger.critical('An error occured', exc_info=True)
+        raise
+
+def mark_as_read(sender: str):
+    try:
+        email_threads = ezgmail.search(f'label:UNREAD has:attachment from:{sender} subject:journal')
+        logger.info(f'Retrieved {len(email_threads)} email threads.')
+
+        if len(email_threads) > 0:
+            for email_thread in email_threads:
                 email_thread.messages[0].markAsRead()
-    except ezgmail.EZGmailException as e:
-        logger.critical(f'An error occured trying to download the journal files: {e}')
-        raise Exception({e})
-    except Exception as e:
-        logger.critical(f'An error occured: {e}')
-        raise Exception({e})
+    except ezgmail.EZGmailException:
+            logger.critical('An error occured trying to download the journal files', exc_info=True)
+            raise
+    except Exception:
+        logger.critical('An error occured', exc_info=True)
+        raise

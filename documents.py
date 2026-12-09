@@ -23,9 +23,9 @@ def merge_pdfs(input_dir: Path, output_dir: Path) -> str:
         merger.write(Path(output_dir) / doc_name)
         logger.info(f'Successfully merged PDF documents as {doc_name} in {output_dir}.')
         return doc_name
-    except Exception as e:
-        logger.critical(f'An error occurred merging the document: {e}')
-        raise Exception({e})
+    except Exception:
+        logger.critical('An error occurred merging the document', exc_info=True)
+        raise
 
 
 def doc_to_pdf(file_path: Path, output_dir: Path) -> None:
@@ -58,13 +58,13 @@ def doc_to_pdf(file_path: Path, output_dir: Path) -> None:
         else:
             subprocess.run(command, check=True, shell=True, timeout=30)
 
-        logger.info(f'{file_path.stem}.{file_path.suffix} was converted to a PDF successfully.')
+        logger.info(f'{file_path.name} was converted to a PDF successfully.')
     except subprocess.TimeoutExpired:
         logger.critical('Conversion timed out. Terminating LibreOffice process.')
         raise Exception('PDF conversion timed out.')
     except subprocess.CalledProcessError:
         logger.critical('Libre Office encountered an internal rendering error.')
         raise Exception('Internal rendering error.')
-    except Exception as e:
-        logger.critical(f'An error occurred: {e}')
-        raise Exception({e})
+    except Exception:
+        logger.critical('An error occurred', exc_info=True)
+        raise
