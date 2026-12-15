@@ -25,7 +25,7 @@ def test_missing_file(tmp_path):
     word_file = FIXTURES_DIR / 'missing file.doc'
     output_pdf = tmp_path / f'{word_file.stem}.pdf'
 
-    with pytest.raises(Exception, match='Internal rendering error.') as exc_info:
+    with pytest.raises(Exception, match='Internal rendering error.'):
         documents.doc_to_pdf(word_file, output_pdf)
 
 def test_merge_pdfs(tmp_path):
