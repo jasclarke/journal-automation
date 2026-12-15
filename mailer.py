@@ -29,11 +29,15 @@ def email_log(to: str, name: str) -> None:
 def download_journal_files(sender: str, path: Path) -> None:
     try:
         email_threads = ezgmail.search(f'label:UNREAD has:attachment from:{sender} subject:journal')
-        logger.info(f'Retrieved {len(email_threads)} email threads.')
+        num_email_threads = len(email_threads)
+        logger.info(f'Retrieved {num_email_threads} email threads.')
 
-        if len(email_threads) > 0:
+        if num_email_threads > 0:
             for email_thread in email_threads:
-                email_thread.messages[0].downloadAllAttachments(downloadFolder=path)
+                email_thread.messages[len(email_thread.messages) - 1].downloadAllAttachments(downloadFolder=path)
+        else:
+            logger.error('No email threads were retrieved.')
+            raise Exception('No email threads were retrieved.')
     except ezgmail.EZGmailException:
         logger.critical('An error occured trying to download the journal files', exc_info=True)
         raise
