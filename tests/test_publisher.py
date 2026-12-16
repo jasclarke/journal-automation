@@ -6,6 +6,8 @@ import pytest
 import requests
 import responses
 
+from unittest.mock import MagicMock
+
 BASE_URL = 'http://localhost/wpdm/api'
 
 @responses.activate
@@ -75,3 +77,37 @@ def test_publish_journal_exception():
 
     with pytest.raises(requests.RequestException):
         publisher.create_category(requests.Session(), BASE_URL, '2027', 0)
+
+
+def test_upload_journal(tmp_path, monkeypatch):
+    file_name = 'Journal 2114.pdf'
+    file_contents = b'journal contents'
+    (tmp_path / file_name).write_bytes(file_contents)
+
+    ftp_connection = MagicMock()
+    ftp = ftp_connection.__enter__.return_value
+    uploaded_files = []
+    ftp.storbinary.side_effect = lambda command, journal: uploaded_files.append(
+        (command, journal.read())
+    )
+    ftp_tls = MagicMock(return_value=ftp_connection)
+    monkeypatch.setattr(publisher, 'FTP_TLS', ftp_tls)
+    ftp_config = config.FtpConfig('localhost', tmp_path, 'user', 'password', None, None)
+
+    publisher.upload_journal(tmp_path, file_name, ftp_config)
+
+    ftp_tls.assert_called_once_with('localhost', 'user', 'password')
+    ftp.prot_p.assert_called_once_with()
+    assert uploaded_files == [(f'STOR {file_name}', file_contents)]
+
+
+def test_upload_journal_file_not_found(tmp_path, monkeypatch):
+    ftp_connection = MagicMock()
+    ftp = ftp_connection.__enter__.return_value
+    monkeypatch.setattr(publisher, 'FTP_TLS', MagicMock(return_value=ftp_connection))
+    ftp_config = config.FtpConfig('localhost', tmp_path, 'user', 'password', None, None)
+
+    with pytest.raises(FileNotFoundError):
+        publisher.upload_journal(tmp_path, 'missing.pdf', ftp_config)
+
+    ftp.storbinary.assert_not_called()
