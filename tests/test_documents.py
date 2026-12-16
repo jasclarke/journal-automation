@@ -27,10 +27,10 @@ def test_missing_file(tmp_path):
 
     with pytest.raises(Exception, match='Internal rendering error.'):
         documents.doc_to_pdf(word_file, output_pdf)
-
+        
 def test_merge_pdfs(tmp_path):
     output_pdf = tmp_path / documents.merge_pdfs(PDF_DIR, tmp_path)
     reader = PdfReader(output_pdf)
 
-    assert output_pdf.exists()
+    assert output_pdf.is_file()
     assert len(reader.pages) == 64

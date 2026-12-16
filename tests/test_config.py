@@ -3,6 +3,9 @@ import pytest
 
 @pytest.fixture
 def mock_env(monkeypatch):
+    monkeypatch.setattr(config, 'load_dotenv', lambda *args, **kwargs: True)
+    monkeypatch.delenv('FTP_DIR', raising=False)
+
     monkeypatch.setenv('FTP_HOST', 'localhost')
     monkeypatch.setenv('FTP_USERNAME', 'user')
     monkeypatch.setenv('FTP_PASSWORD', 'pass')
