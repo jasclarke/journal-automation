@@ -52,3 +52,26 @@ def test_create_category_exception():
 
     with pytest.raises(requests.RequestException):
         publisher.create_category(requests.Session(), BASE_URL, '2027', 0)
+
+
+@responses.activate
+def test_publish_journal():
+    permalink = 'http://localhost/download/journal-published-16-12-26/'
+
+    responses.post(
+        BASE_URL + '/packages',
+        json={'permalink': permalink, 'categories': [5]},
+        status=200
+    )
+
+    wpdm = config.WpdmConfig(BASE_URL, '123456', f'{BASE_URL}/icons/pdf.svg')
+    files = {'1': 'Published_16_12_26'}
+
+    assert publisher.publish_journal(requests.Session(), wpdm, 'Published_16_12_26', [5], 'published', files, 1, ['guest']) == permalink
+
+@responses.activate
+def test_publish_journal_exception():
+    responses.post(BASE_URL + '/packages', status=500)
+
+    with pytest.raises(requests.RequestException):
+        publisher.create_category(requests.Session(), BASE_URL, '2027', 0)
