@@ -35,3 +35,20 @@ def test_get_category_exception():
 
     with pytest.raises(requests.RequestException):
         publisher.get_category(requests.Session(), BASE_URL, 2, 'December')
+
+@responses.activate
+def test_create_category():
+    responses.post(
+        BASE_URL + '/categories',
+        json={'name': '2027', 'term_id': 10},
+        status=200
+    )
+
+    assert publisher.create_category(requests.Session(), BASE_URL, '2027', 0) == 10
+
+@responses.activate
+def test_create_category_exception():
+    responses.post(BASE_URL + '/categories', status=500)
+
+    with pytest.raises(requests.RequestException):
+        publisher.create_category(requests.Session(), BASE_URL, '2027', 0)
