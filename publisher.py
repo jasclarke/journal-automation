@@ -92,7 +92,7 @@ def publish_journal(session: requests.Session, config: WpdmConfig, title: str, c
         raise Exception('JSON error! Please see the logs for details')
     except requests.RequestException:
         logger.critical('Unable to publish journal', exc_info=True)
-        raise Exception('Request Error! Please see the logs for details')
+        raise requests.RequestException('Request Error! Please see the logs for details')
     except Exception:
         logger.critical('Unable to retrieve category', exc_info=True)
         raise Exception('An error occured! Please see the logs for details')
