@@ -61,7 +61,7 @@ def create_category(session: requests.Session, url: str, name: str, parent: int)
         raise Exception('JSON error! Please see the logs for details')
     except requests.RequestException:
         logger.critical('Unable to retrieve category', exc_info=True)
-        raise Exception('Request Error! Please see the logs for details')
+        raise requests.RequestException('Request Error! Please see the logs for details')
     except Exception:
         logger.critical('Unable to retrieve category', exc_info=True)
         raise Exception('An error occured! Please see the logs for details')
