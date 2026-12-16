@@ -48,13 +48,14 @@ def download_journal_files(sender: str, path: Path) -> None:
 def mark_as_read(sender: str):
     try:
         email_threads = ezgmail.search(f'label:UNREAD has:attachment from:{sender} subject:journal')
-        logger.info(f'Retrieved {len(email_threads)} email threads.')
-
-        if len(email_threads) > 0:
+        num_email_threads = len(email_threads)
+        logger.info(f'Retrieved {num_email_threads} email threads.')
+        
+        if num_email_threads > 0:
             for email_thread in email_threads:
-                email_thread.messages[0].markAsRead()
+                email_thread.messages[len(email_thread.messages) - 1].markAsRead()
     except ezgmail.EZGmailException:
-            logger.critical('An error occured trying to download the journal files', exc_info=True)
+            logger.critical('An error occured marking the emails as read', exc_info=True)
             raise
     except Exception:
         logger.critical('An error occured', exc_info=True)

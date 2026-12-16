@@ -57,7 +57,10 @@ def doc_to_pdf(file_path: Path, output_dir: Path) -> None:
             subprocess.run(command, check=True, timeout=60)
         else:
             subprocess.run(command, check=True, shell=True, timeout=30)
-
+        
+        if not (output_dir / f'{file_path.stem}.pdf').is_file():
+            raise Exception('Internal rendering error.')
+        
         logger.info(f'{file_path.name} was converted to a PDF successfully.')
     except subprocess.TimeoutExpired:
         logger.critical('Conversion timed out. Terminating LibreOffice process.')
