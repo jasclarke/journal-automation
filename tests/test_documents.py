@@ -34,3 +34,32 @@ def test_merge_pdfs(tmp_path):
 
     assert output_pdf.is_file()
     assert len(reader.pages) == 64
+
+def test_process_docs(tmp_path):
+    dir_contents = list(WORD_DIR.iterdir())
+    documents.process_docs(dir_contents, tmp_path)
+
+    one_pdf = tmp_path / '1.pdf'
+    assert (one_pdf).is_file()
+    reader = PdfReader(one_pdf)
+    assert len(reader.pages) == 40
+
+    two_pdf = tmp_path / '2.pdf'
+    assert (two_pdf).is_file()
+    reader = PdfReader(two_pdf)
+    assert len(reader.pages) == 24
+
+    three_pdf = tmp_path / '3.pdf'
+    assert (three_pdf).is_file()
+    reader = PdfReader(three_pdf)
+    assert len(reader.pages) == 8
+
+    four_pdf = tmp_path / '4.pdf'
+    assert (four_pdf).is_file()
+    reader = PdfReader(four_pdf)
+    assert len(reader.pages) == 5
+
+    five_pdf = tmp_path / '5.pdf'
+    assert (five_pdf).is_file()
+    reader = PdfReader(five_pdf)
+    assert len(reader.pages) == 4
