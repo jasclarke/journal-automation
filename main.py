@@ -44,29 +44,7 @@ def main() -> None:
         logger.info('Files found. Commencing word file conversion process.')
         
         # Convert MS Word files to PDF and assign names for merging order.
-        for filename in dir_contents:
-            logger.info(f'Processing file: {filename}')
-    
-            if filename.is_file() and filename.suffix.lower() in {'.doc', '.docx'}:
-                documents.doc_to_pdf(filename, settings.paths.docs_path)
-                logger.info(f'Converted {filename.stem} to a PDF successfully.')
-                pdf_file = settings.paths.docs_path / (str(filename.stem) + '.pdf')
-
-                if filename.stem[0:7] == 'Journal':
-                    shutil.move(pdf_file, settings.paths.docs_path / '1.pdf')
-                elif filename.stem[0:2] == 'MD':
-                    shutil.move(pdf_file, settings.paths.docs_path / '2.pdf')
-                elif filename.stem[0:7] == 'JOURNAL':
-                    shutil.move(pdf_file, settings.paths.docs_path / '3.pdf')
-                elif filename.stem[0:2] == 'ID':
-                    shutil.move(pdf_file, settings.paths.docs_path / '4.pdf')
-                elif filename.stem[0:3] == 'NPV':
-                    shutil.move(pdf_file, settings.paths.docs_path / '5.pdf')
-                else:
-                    logger.error(f'{filename} not accounted for in the renaming process.')
-                    raise Exception('Unexpected file. Check log for details.')
-            else:
-                logger.info(f'This is not a word file: {filename}')
+        documents.process_docs(dir_contents, settings.paths.docs_path)
 
         # Merging documents and delete downloaded files post processing.
         merged_document = documents.merge_pdfs(settings.paths.docs_path, settings.paths.merged_doc_path)
