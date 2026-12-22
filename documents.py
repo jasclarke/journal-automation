@@ -77,7 +77,6 @@ def process_docs(dir_contents: list, doc_path: Path) -> None:
     try:
         for filename in dir_contents:
             logger.info(f'Processing file: {filename}')
-            pdf_file = ''
 
             if filename.is_file() and filename.suffix.lower() in {'.doc', '.docx'}:
                 doc_to_pdf(filename, doc_path)
@@ -85,6 +84,7 @@ def process_docs(dir_contents: list, doc_path: Path) -> None:
                 pdf_file = doc_path / (str(filename.stem) + '.pdf')
             else:
                 logger.info(f'This is not a word file: {filename}')
+                pdf_file = filename
 
             if filename.stem[0:7] == 'Journal':
                 shutil.move(pdf_file, doc_path / '1.pdf')

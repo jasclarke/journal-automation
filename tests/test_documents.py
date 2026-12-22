@@ -37,7 +37,8 @@ def test_merge_pdfs(tmp_path):
 
 def test_process_docs(tmp_path):
     dir_contents = list(WORD_DIR.iterdir())
-    documents.process_docs(dir_contents, tmp_path)
+    [shutil.copy(file, tmp_path / file.name) for file in dir_contents]
+    documents.process_docs(list(tmp_path.iterdir()), tmp_path)
 
     one_pdf = tmp_path / '1.pdf'
     assert (one_pdf).is_file()
@@ -52,7 +53,7 @@ def test_process_docs(tmp_path):
     three_pdf = tmp_path / '3.pdf'
     assert (three_pdf).is_file()
     reader = PdfReader(three_pdf)
-    assert len(reader.pages) == 8
+    assert len(reader.pages) == 5
 
     four_pdf = tmp_path / '4.pdf'
     assert (four_pdf).is_file()
@@ -63,3 +64,10 @@ def test_process_docs(tmp_path):
     assert (five_pdf).is_file()
     reader = PdfReader(five_pdf)
     assert len(reader.pages) == 4
+
+def test_unplanned_file(tmp_path):
+    dir_contents = list(PDF_DIR.iterdir())
+    shutil.copy(dir_contents[0], tmp_path / 'IC Journal.pdf')
+
+    with pytest.raises(Exception, match='Unexpected file. Check log for details.'):
+        documents.process_docs(list(tmp_path.iterdir()), tmp_path)
