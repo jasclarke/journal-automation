@@ -57,7 +57,7 @@ def doc_to_pdf(file_path: Path, output_dir: Path) -> None:
         if os.name == 'posix':
             subprocess.run(command, check=True, timeout=60)
         else:
-            subprocess.run(command, check=True, shell=True, timeout=30)
+            subprocess.run(command, check=True, shell=True, timeout=60)
         
         if not (output_dir / f'{file_path.stem}.pdf').is_file():
             raise Exception('Internal rendering error.')
@@ -88,14 +88,19 @@ def process_docs(dir_contents: list, doc_path: Path) -> None:
 
             if filename.stem[0:7] == 'Journal':
                 shutil.move(pdf_file, doc_path / '1.pdf')
+                logger.info(f'Renamed {pdf_file} to {doc_path / '1.pdf'}')
             elif filename.stem[0:2] == 'MD':
                 shutil.move(pdf_file, doc_path / '2.pdf')
+                logger.info(f'Renamed {pdf_file} to {doc_path / '2.pdf'}')
             elif filename.stem[0:7] == 'JOURNAL':
                 shutil.move(pdf_file, doc_path / '3.pdf')
+                logger.info(f'Renamed {pdf_file} to {doc_path / '3.pdf'}')
             elif filename.stem[0:2] == 'ID':
                 shutil.move(pdf_file, doc_path / '4.pdf')
+                logger.info(f'Renamed {pdf_file} to {doc_path / '4.pdf'}')
             elif filename.stem[0:3] == 'NPV':
                 shutil.move(pdf_file, doc_path / '5.pdf')
+                logger.info(f'Renamed {pdf_file} to {doc_path / '5.pdf'}')
             else:
                 logger.error(f'{filename} not accounted for in the renaming process.')
                 raise Exception('Unexpected file. Check log for details.')
