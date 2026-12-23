@@ -53,7 +53,7 @@ def mark_as_read(sender: str):
         
         if num_email_threads > 0:
             for email_thread in email_threads:
-                email_thread.messages[len(email_thread.messages) - 1].markAsRead()
+                email_thread.markAsRead()
     except ezgmail.EZGmailException:
             logger.critical('An error occured marking the emails as read', exc_info=True)
             raise
