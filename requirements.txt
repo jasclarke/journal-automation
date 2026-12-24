@@ -1,0 +1,11 @@
+# Runtime dependencies
+pypdf==7.4.2
+requests==2.34.2
+python-dotenv==1.2.4
+EZGmail==2026.4.28
+
+# Test dependencies
+pyftpdlib==2.2.0
+pyOpenSSL==26.5.1
+pytest==9.2.0
+responses==0.26.3
